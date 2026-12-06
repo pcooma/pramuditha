@@ -27,7 +27,7 @@
     }
     .wrap { max-width: 1180px; margin: 0 auto; }
     .lock-box {
-      max-width: 420px;
+      max-width: 440px;
       margin: 10vh auto;
       background: var(--card);
       border: 1px solid var(--border);
@@ -105,9 +105,9 @@
 <body>
   <div id="lockScreen" class="lock-box">
     <h1>Private Paper Terminal</h1>
-    <p>Enter your Oracle paper-server URL and private access token. Zero trading data is stored in this page.</p>
-    <input id="apiUrl" type="url" placeholder="https://your-oracle-server:8000">
-    <input id="apiToken" type="password" placeholder="Private Access Token">
+    <p>Enter your private GitHub repo and Personal Access Token. Zero trading data is stored in this page.</p>
+    <input id="ghRepo" type="text" value="pcooma/btc-paper-trader" placeholder="owner/repo">
+    <input id="ghToken" type="password" placeholder="GitHub Token (repo + workflow)">
     <button id="unlockBtn" type="button">Unlock Terminal</button>
     <div id="lockErr" class="err"></div>
   </div>
@@ -119,7 +119,8 @@
         <span id="lastSync" style="color:var(--muted);font-size:12px;margin-left:10px;"></span>
       </div>
       <div class="actions" style="margin:0;">
-        <button id="refreshBtn" type="button">Refresh</button>
+        <button id="tickBtn" type="button">Run Tick Now</button>
+        <button id="refreshBtn" type="button" class="ghost">Refresh</button>
         <button id="lockBtn" type="button" class="ghost">Lock</button>
       </div>
     </div>
@@ -147,29 +148,46 @@
   </div>
 
   <script>
-    const KEY_URL = "pterm_api_url";
-    const KEY_TOK = "pterm_api_token";
+    const KEY_REPO = "pterm_gh_repo";
+    const KEY_TOK = "pterm_gh_token";
     let timer = null;
 
     function fmtUsd(v) { return "$" + Number(v || 0).toFixed(2); }
     function fmtPct(v) { const n = Number(v || 0) * 100; return (n >= 0 ? "+" : "") + n.toFixed(2) + "%"; }
 
-    async function apiFetch(path, opts = {}) {
-      const base = (localStorage.getItem(KEY_URL) || "").replace(/\/+$/, "");
-      const tok = localStorage.getItem(KEY_TOK) || "";
-      const res = await fetch(base + path, {
-        ...opts,
+    async function fetchSnapshot() {
+      const repo = (localStorage.getItem(KEY_REPO) || "pcooma/btc-paper-trader").trim();
+      const tok = (localStorage.getItem(KEY_TOK) || "").trim();
+      const url = `https://api.github.com/repos/${repo}/contents/data/status_snapshot.json?t=${Date.now()}`;
+      const res = await fetch(url, {
         headers: {
           "Authorization": "Bearer " + tok,
-          ...(opts.headers || {}),
+          "Accept": "application/vnd.github.raw+json",
         },
       });
-      if (res.status === 401) throw new Error("Unauthorized (check token)");
+      if (res.status === 401 || res.status === 403) throw new Error("Unauthorized (check GitHub token)");
       if (!res.ok) throw new Error("HTTP " + res.status);
       return res.json();
     }
 
-    function renderAccountCard(el, title, st, slotKey) {
+    async function dispatchAction(actionName) {
+      const repo = (localStorage.getItem(KEY_REPO) || "pcooma/btc-paper-trader").trim();
+      const tok = (localStorage.getItem(KEY_TOK) || "").trim();
+      const url = `https://api.github.com/repos/${repo}/actions/workflows/paper_tick.yml/dispatches`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + tok,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ref: "main", inputs: { action: actionName } }),
+      });
+      if (!res.ok) throw new Error("Dispatch failed: HTTP " + res.status);
+      alert(`Triggered '${actionName}' in GitHub Actions. Refresh in ~45 seconds.`);
+    }
+
+    function renderAccountCard(el, title, st, slotKey, shortSlot) {
       const eq = Number(st.equity || 0);
       const init = Number(st.initial_equity || 100);
       const pnl = eq - init;
@@ -195,20 +213,20 @@
           <div>Pending: <b>${pendId || "—"}</b></div>
         </div>
         <div class="actions">
-          ${pendId ? `<button type="button" class="warn" onclick="doForceSwap('${slotKey}')">Force Swap Now</button>` : ""}
-          <button type="button" class="danger" onclick="doKillSwitch('${slotKey}', '${st.kill_switch_active ? "resume" : "halt"}')">${st.kill_switch_active ? "Resume" : "Kill Switch"}</button>
+          ${pendId ? `<button type="button" class="warn" onclick="doForceSwap('${shortSlot}')">Force Swap Now</button>` : ""}
+          <button type="button" class="danger" onclick="doKillSwitch('${shortSlot}', '${st.kill_switch_active ? "resume" : "halt"}')">${st.kill_switch_active ? "Resume" : "Kill Switch"}</button>
         </div>
       `;
     }
 
     async function refreshAll() {
-      const [statusData, modelsData] = await Promise.all([apiFetch("/api/status"), apiFetch("/api/models")]);
-      renderAccountCard(document.getElementById("card4h"), "4H Spot ($100)", statusData.spot_4h, "spot_4h");
-      renderAccountCard(document.getElementById("card5m"), "5M Futures ($100)", statusData.futures_5m, "futures_5m");
+      const data = await fetchSnapshot();
+      renderAccountCard(document.getElementById("card4h"), "4H Spot ($100)", data.spot_4h, "spot_4h", "4h");
+      renderAccountCard(document.getElementById("card5m"), "5M Futures ($100)", data.futures_5m, "futures_5m", "5m");
 
       const allTrades = [
-        ...(statusData.spot_4h.trades || []).map(t => ({ ...t, acct: "4H" })),
-        ...(statusData.futures_5m.trades || []).map(t => ({ ...t, acct: "5M" })),
+        ...(data.spot_4h.trades || []).map(t => ({ ...t, acct: "4H" })),
+        ...(data.futures_5m.trades || []).map(t => ({ ...t, acct: "5M" })),
       ].sort((a, b) => (b.time || 0) - (a.time || 0)).slice(0, 25);
 
       document.getElementById("tradesBody").innerHTML = allTrades.map(t => `
@@ -224,7 +242,7 @@
         </tr>
       `).join("");
 
-      const retired = modelsData.retired || [];
+      const retired = data.retired || [];
       document.getElementById("retiredBody").innerHTML = retired.map(r => `
         <tr>
           <td>${r.slot}</td>
@@ -238,41 +256,41 @@
         </tr>
       `).join("");
 
-      document.getElementById("lastSync").textContent = "Synced " + new Date().toLocaleTimeString();
+      const tickTxt = data.last_tick_utc ? data.last_tick_utc.slice(0, 19).replace("T", " ") + " UTC" : "—";
+      document.getElementById("lastSync").textContent = "Last Tick: " + tickTxt;
     }
 
-    async function doForceSwap(slot) {
+    async function doForceSwap(shortSlot) {
       if (!confirm("Flatten any open position and swap to pending succession model?")) return;
-      await apiFetch("/api/force-swap/" + slot, { method: "POST" });
-      await refreshAll();
+      await dispatchAction("force_swap_" + shortSlot);
     }
 
-    async function doKillSwitch(slot, action) {
-      if (!confirm(`Confirm ${action} for ${slot}?`)) return;
-      await apiFetch(`/api/kill-switch/${slot}?action=${action}`, { method: "POST" });
-      await refreshAll();
+    async function doKillSwitch(shortSlot, action) {
+      if (!confirm(`Confirm ${action} for ${shortSlot}?`)) return;
+      await dispatchAction(`${action}_${shortSlot}`);
     }
 
     async function tryUnlock() {
-      const url = document.getElementById("apiUrl").value.trim();
-      const tok = document.getElementById("apiToken").value.trim();
+      const repo = document.getElementById("ghRepo").value.trim();
+      const tok = document.getElementById("ghToken").value.trim();
       const err = document.getElementById("lockErr");
       err.textContent = "";
-      if (!url || !tok) { err.textContent = "Both URL and token are required."; return; }
-      localStorage.setItem(KEY_URL, url);
+      if (!repo || !tok) { err.textContent = "Both repo and token are required."; return; }
+      localStorage.setItem(KEY_REPO, repo);
       localStorage.setItem(KEY_TOK, tok);
       try {
         await refreshAll();
         document.getElementById("lockScreen").classList.add("hidden");
         document.getElementById("appScreen").classList.remove("hidden");
         if (timer) clearInterval(timer);
-        timer = setInterval(() => refreshAll().catch(() => {}), 30000);
+        timer = setInterval(() => refreshAll().catch(() => {}), 60000);
       } catch (e) {
         err.textContent = e.message;
       }
     }
 
     document.getElementById("unlockBtn").addEventListener("click", tryUnlock);
+    document.getElementById("tickBtn").addEventListener("click", () => dispatchAction("tick").catch(e => alert(e.message)));
     document.getElementById("refreshBtn").addEventListener("click", () => refreshAll().catch(e => alert(e.message)));
     document.getElementById("lockBtn").addEventListener("click", () => {
       localStorage.removeItem(KEY_TOK);
@@ -281,9 +299,9 @@
       document.getElementById("lockScreen").classList.remove("hidden");
     });
 
-    if (localStorage.getItem(KEY_URL) && localStorage.getItem(KEY_TOK)) {
-      document.getElementById("apiUrl").value = localStorage.getItem(KEY_URL);
-      document.getElementById("apiToken").value = localStorage.getItem(KEY_TOK);
+    if (localStorage.getItem(KEY_REPO) && localStorage.getItem(KEY_TOK)) {
+      document.getElementById("ghRepo").value = localStorage.getItem(KEY_REPO);
+      document.getElementById("ghToken").value = localStorage.getItem(KEY_TOK);
       tryUnlock();
     }
   </script>
