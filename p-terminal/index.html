@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>P-Terminal</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #121826;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .lock-box {
+      max-width: 420px;
+      margin: 10vh auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .lock-box h1 { margin: 0 0 8px; font-size: 18px; }
+    .lock-box p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 13px;
+    }
+    button {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #1d4ed8;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button.warn { background: #b45309; }
+    button.danger { background: #b91c1c; }
+    button.ghost { background: transparent; color: var(--muted); }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: var(--blue);
+    }
+    .badge.draining { background: #451a03; color: var(--amber); }
+    .badge.halted { background: #450a0a; color: var(--red); }
+    .big { font-size: 26px; font-weight: 700; margin: 6px 0; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; color: var(--muted); margin: 12px 0; }
+    .kv b { color: var(--text); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .hidden { display: none; }
+    .err { color: var(--red); font-size: 12px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div id="lockScreen" class="lock-box">
+    <h1>Private Paper Terminal</h1>
+    <p>Enter your Oracle paper-server URL and private access token. Zero trading data is stored in this page.</p>
+    <input id="apiUrl" type="url" placeholder="https://your-oracle-server:8000">
+    <input id="apiToken" type="password" placeholder="Private Access Token">
+    <button id="unlockBtn" type="button">Unlock Terminal</button>
+    <div id="lockErr" class="err"></div>
+  </div>
+
+  <div id="appScreen" class="wrap hidden">
+    <div class="topbar">
+      <div>
+        <strong>BTC Dual Paper Terminal</strong>
+        <span id="lastSync" style="color:var(--muted);font-size:12px;margin-left:10px;"></span>
+      </div>
+      <div class="actions" style="margin:0;">
+        <button id="refreshBtn" type="button">Refresh</button>
+        <button id="lockBtn" type="button" class="ghost">Lock</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card" id="card4h"></div>
+      <div class="card" id="card5m"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h2>Recent Paper Trades</h2>
+      <table>
+        <thead><tr><th>Account</th><th>Time</th><th>Side</th><th>Price</th><th>Qty</th><th>Fee</th><th>Net PnL</th><th>Model</th></tr></thead>
+        <tbody id="tradesBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Retired Model Scorecards</h2>
+      <table>
+        <thead><tr><th>Account</th><th>Model ID</th><th>Start Eq</th><th>End Eq</th><th>PnL</th><th>Max DD</th><th>Trades</th><th>Reason</th></tr></thead>
+        <tbody id="retiredBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const KEY_URL = "pterm_api_url";
+    const KEY_TOK = "pterm_api_token";
+    let timer = null;
+
+    function fmtUsd(v) { return "$" + Number(v || 0).toFixed(2); }
+    function fmtPct(v) { const n = Number(v || 0) * 100; return (n >= 0 ? "+" : "") + n.toFixed(2) + "%"; }
+
+    async function apiFetch(path, opts = {}) {
+      const base = (localStorage.getItem(KEY_URL) || "").replace(/\/+$/, "");
+      const tok = localStorage.getItem(KEY_TOK) || "";
+      const res = await fetch(base + path, {
+        ...opts,
+        headers: {
+          "Authorization": "Bearer " + tok,
+          ...(opts.headers || {}),
+        },
+      });
+      if (res.status === 401) throw new Error("Unauthorized (check token)");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }
+
+    function renderAccountCard(el, title, st, slotKey) {
+      const eq = Number(st.equity || 0);
+      const init = Number(st.initial_equity || 100);
+      const pnl = eq - init;
+      const pnlPct = init > 0 ? pnl / init : 0;
+      const cls = pnl >= 0 ? "pos" : "neg";
+      const badgeCls = st.kill_switch_active ? "halted" : (st.lifecycle === "DRAINING" ? "draining" : "");
+      const badgeTxt = st.kill_switch_active ? "HALTED" : (st.lifecycle || "ACTIVE");
+      const activeId = (st.active_model && st.active_model.model_id) || "none";
+      const pendId = (st.pending_model && st.pending_model.model_id) || null;
+      const posTxt = slotKey === "spot_4h"
+        ? `${(Number(st.current_weight || 0) * 100).toFixed(0)}% BTC (${Number(st.btc_qty || 0).toFixed(5)})`
+        : (Number(st.direction_sign || 0) === 0 ? "FLAT" : `${st.direction_sign > 0 ? "LONG" : "SHORT"} ${st.active_lot_stage}L @ ${Number(st.entry_price || 0).toFixed(1)} (SL ${Number(st.stop_loss_price || 0).toFixed(1)})`);
+
+      el.innerHTML = `
+        <h2><span>${title}</span><span class="badge ${badgeCls}">${badgeTxt}</span></h2>
+        <div class="big ${cls}">${fmtUsd(eq)} <span style="font-size:15px;">(${fmtPct(pnlPct)})</span></div>
+        <div class="kv">
+          <div>BTC Price: <b>${fmtUsd(st.last_price)}</b></div>
+          <div>Max DD: <b>${(Number(st.max_drawdown || 0) * 100).toFixed(2)}%</b></div>
+          <div>Position: <b>${posTxt}</b></div>
+          <div>Trades: <b>${st.total_trades || 0}</b></div>
+          <div>Active: <b>${activeId}</b></div>
+          <div>Pending: <b>${pendId || "—"}</b></div>
+        </div>
+        <div class="actions">
+          ${pendId ? `<button type="button" class="warn" onclick="doForceSwap('${slotKey}')">Force Swap Now</button>` : ""}
+          <button type="button" class="danger" onclick="doKillSwitch('${slotKey}', '${st.kill_switch_active ? "resume" : "halt"}')">${st.kill_switch_active ? "Resume" : "Kill Switch"}</button>
+        </div>
+      `;
+    }
+
+    async function refreshAll() {
+      const [statusData, modelsData] = await Promise.all([apiFetch("/api/status"), apiFetch("/api/models")]);
+      renderAccountCard(document.getElementById("card4h"), "4H Spot ($100)", statusData.spot_4h, "spot_4h");
+      renderAccountCard(document.getElementById("card5m"), "5M Futures ($100)", statusData.futures_5m, "futures_5m");
+
+      const allTrades = [
+        ...(statusData.spot_4h.trades || []).map(t => ({ ...t, acct: "4H" })),
+        ...(statusData.futures_5m.trades || []).map(t => ({ ...t, acct: "5M" })),
+      ].sort((a, b) => (b.time || 0) - (a.time || 0)).slice(0, 25);
+
+      document.getElementById("tradesBody").innerHTML = allTrades.map(t => `
+        <tr>
+          <td>${t.acct}</td>
+          <td>${t.timestamp_utc ? t.timestamp_utc.slice(0, 19).replace("T", " ") : t.time}</td>
+          <td>${t.side}</td>
+          <td>${fmtUsd(t.price)}</td>
+          <td>${Number(t.qty || 0).toFixed(5)}</td>
+          <td>${fmtUsd(t.fee)}</td>
+          <td class="${Number(t.net_pnl || 0) >= 0 ? "pos" : "neg"}">${fmtUsd(t.net_pnl)}</td>
+          <td>${t.model_id || ""}</td>
+        </tr>
+      `).join("");
+
+      const retired = modelsData.retired || [];
+      document.getElementById("retiredBody").innerHTML = retired.map(r => `
+        <tr>
+          <td>${r.slot}</td>
+          <td>${r.model_id}</td>
+          <td>${fmtUsd(r.start_equity)}</td>
+          <td>${fmtUsd(r.end_equity)}</td>
+          <td class="${Number(r.pnl_usd || 0) >= 0 ? "pos" : "neg"}">${fmtUsd(r.pnl_usd)} (${fmtPct(r.pnl_pct)})</td>
+          <td>${(Number(r.max_drawdown || 0) * 100).toFixed(2)}%</td>
+          <td>${r.total_trades || 0}</td>
+          <td>${r.retire_reason || ""}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("lastSync").textContent = "Synced " + new Date().toLocaleTimeString();
+    }
+
+    async function doForceSwap(slot) {
+      if (!confirm("Flatten any open position and swap to pending succession model?")) return;
+      await apiFetch("/api/force-swap/" + slot, { method: "POST" });
+      await refreshAll();
+    }
+
+    async function doKillSwitch(slot, action) {
+      if (!confirm(`Confirm ${action} for ${slot}?`)) return;
+      await apiFetch(`/api/kill-switch/${slot}?action=${action}`, { method: "POST" });
+      await refreshAll();
+    }
+
+    async function tryUnlock() {
+      const url = document.getElementById("apiUrl").value.trim();
+      const tok = document.getElementById("apiToken").value.trim();
+      const err = document.getElementById("lockErr");
+      err.textContent = "";
+      if (!url || !tok) { err.textContent = "Both URL and token are required."; return; }
+      localStorage.setItem(KEY_URL, url);
+      localStorage.setItem(KEY_TOK, tok);
+      try {
+        await refreshAll();
+        document.getElementById("lockScreen").classList.add("hidden");
+        document.getElementById("appScreen").classList.remove("hidden");
+        if (timer) clearInterval(timer);
+        timer = setInterval(() => refreshAll().catch(() => {}), 30000);
+      } catch (e) {
+        err.textContent = e.message;
+      }
+    }
+
+    document.getElementById("unlockBtn").addEventListener("click", tryUnlock);
+    document.getElementById("refreshBtn").addEventListener("click", () => refreshAll().catch(e => alert(e.message)));
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      localStorage.removeItem(KEY_TOK);
+      if (timer) clearInterval(timer);
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("lockScreen").classList.remove("hidden");
+    });
+
+    if (localStorage.getItem(KEY_URL) && localStorage.getItem(KEY_TOK)) {
+      document.getElementById("apiUrl").value = localStorage.getItem(KEY_URL);
+      document.getElementById("apiToken").value = localStorage.getItem(KEY_TOK);
+      tryUnlock();
+    }
+  </script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /p-terminal/
 
 Sitemap: https://pcooma.com/sitemap.xml
