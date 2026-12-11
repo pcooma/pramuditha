@@ -127,7 +127,7 @@
 
     <div class="grid">
       <div class="card" id="card4h"></div>
-      <div class="card" id="card5m"></div>
+      <div class="card" id="card4hf"></div>
     </div>
 
     <div class="card" style="margin-bottom:16px;">
@@ -222,11 +222,11 @@
     async function refreshAll() {
       const data = await fetchSnapshot();
       renderAccountCard(document.getElementById("card4h"), "4H Spot ($100)", data.spot_4h, "spot_4h", "4h");
-      renderAccountCard(document.getElementById("card5m"), "5M Futures ($100)", data.futures_5m, "futures_5m", "5m");
+      renderAccountCard(document.getElementById("card4hf"), "4H Futures 5-Voter ($100)", data.futures_4h, "futures_4h", "4hf");
 
       const allTrades = [
-        ...(data.spot_4h.trades || []).map(t => ({ ...t, acct: "4H" })),
-        ...(data.futures_5m.trades || []).map(t => ({ ...t, acct: "5M" })),
+        ...(data.spot_4h.trades || []).map(t => ({ ...t, acct: "4H Spot" })),
+        ...(data.futures_4h.trades || []).map(t => ({ ...t, acct: "4H Fut" })),
       ].sort((a, b) => (b.time || 0) - (a.time || 0)).slice(0, 25);
 
       document.getElementById("tradesBody").innerHTML = allTrades.map(t => `
