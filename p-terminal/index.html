@@ -102,6 +102,26 @@
     th { color: var(--muted); font-weight: 600; }
     .hidden { display: none; }
     .err { color: var(--red); font-size: 12px; margin-top: 8px; }
+    .grad-banner {
+      margin: 10px 0 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      font-size: 12px;
+    }
+    .grad-ready { border-color: #166534; background: #052e16; color: #86efac; }
+    .grad-proving { border-color: #92400e; background: #271704; color: #fcd34d; }
+    .grad-risk { border-color: #991b1b; background: #2a0a0a; color: #fca5a5; }
+    .grad-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 6px; }
+    .grad-bar { height: 6px; border-radius: 999px; background: #1e293b; overflow: hidden; margin-bottom: 6px; }
+    .grad-fill { height: 100%; background: var(--blue); border-radius: 999px; }
+    .grad-ready .grad-fill { background: var(--green); }
+    .grad-risk .grad-fill { background: var(--red); }
+    .gate-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; }
+    .gate-pill { padding: 2px 6px; border-radius: 4px; background: #1e293b; color: var(--muted); }
+    .gate-pill.ok { background: #14532d; color: #86efac; }
+    .gate-pill.fail { background: #450a0a; color: #fca5a5; }
   </style>
 </head>
 <body>
@@ -130,6 +150,14 @@
     <div class="grid">
       <div class="card" id="card4h"></div>
       <div class="card" id="card4hf"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h2><span>Weekly Olympic Trials (Old Champion vs New Challenger — 6M Real BTC/USDT)</span><span id="olympicMeta" style="color:var(--muted);font-size:12px;font-weight:400;"></span></h2>
+      <table>
+        <thead><tr><th>Model Slot</th><th>Old Champion (USD / BTC / DD / Score)</th><th>New Challenger (USD / BTC / DD / Score)</th><th>Winner</th></tr></thead>
+        <tbody id="olympicBody"></tbody>
+      </table>
     </div>
 
     <div class="card" style="margin-bottom:16px;">
@@ -203,9 +231,54 @@
         ? `${(Number(st.current_weight || 0) * 100).toFixed(0)}% BTC (${Number(st.btc_qty || 0).toFixed(5)})`
         : (Number(st.direction_sign || 0) === 0 ? "FLAT" : `${st.direction_sign > 0 ? "LONG" : "SHORT"} ${st.active_lot_stage}L @ ${Number(st.entry_price || 0).toFixed(1)} (SL ${Number(st.stop_loss_price || 0).toFixed(1)})`);
 
+      const grad = st.graduation || (() => {
+        const curve = st.equity_curve || [];
+        const first = curve[0] || {};
+        const startT = first.t ? (Number(first.t) > 1e12 ? Number(first.t) : Number(first.t) * 1000) : Date.now();
+        const days = Math.max(0, (Date.now() - startT) / 86400000);
+        const startPx = Number(first.p || st.last_price || 0);
+        const curPx = Number(st.last_price || startPx || 0);
+        const startEq = Number(first.eq || init);
+        const btcRet = (startPx > 0 && curPx > 0 && startEq > 0) ? (((eq / curPx) / (startEq / startPx)) - 1) : 0;
+        const dd = Number(st.max_drawdown || 0);
+        const tr = Number(st.total_trades || 0);
+        const gates = {
+          days_ok: days >= 90,
+          usd_positive: pnlPct > 0,
+          btc_positive: btcRet > 0,
+          dd_ok: dd <= 0.15 && !st.kill_switch_active,
+          trades_ok: tr >= 10,
+        };
+        const elig = Object.values(gates).every(Boolean);
+        return {
+          eligible_for_real_trading: elig,
+          status: elig ? "GOOD_FOR_REAL_TRADING" : (!gates.dd_ok ? "NOT_READY_RISK_GATE" : "IN_PROGRESS"),
+          label: elig ? "GOOD FOR REAL TRADING" : (!gates.dd_ok ? "NOT READY (RISK GATE)" : `PROVING (${Math.floor(days)}/90d)`),
+          days_elapsed: days,
+          window_days: 90,
+          live_btc_holding_return: btcRet,
+          gates,
+        };
+      })();
+      const gradCls = grad.eligible_for_real_trading ? "grad-ready" : (grad.status === "NOT_READY_RISK_GATE" ? "grad-risk" : "grad-proving");
+      const gradPct = Math.min(100, Math.max(2, (Number(grad.days_elapsed || 0) / Number(grad.window_days || 90)) * 100));
+      const g = grad.gates || {};
+      const pill = (ok, txt) => `<span class="gate-pill ${ok ? "ok" : "fail"}">${ok ? "✓" : "·"} ${txt}</span>`;
+
       el.innerHTML = `
         <h2><span>${title}</span><span class="badge ${badgeCls}">${badgeTxt}</span></h2>
-        <div class="big ${cls}">${fmtUsd(eq)} <span style="font-size:15px;">(${fmtPct(pnlPct)})</span></div>
+        <div class="big ${cls}">${fmtUsd(eq)} <span style="font-size:15px;">(${fmtPct(pnlPct)} USD | ${fmtPct(grad.live_btc_holding_return || 0)} BTC)</span></div>
+        <div class="grad-banner ${gradCls}">
+          <div class="grad-head"><span>Real-Trading Gate: ${grad.label}</span><span>${Number(grad.days_elapsed || 0).toFixed(1)} / ${grad.window_days || 90}d</span></div>
+          <div class="grad-bar"><div class="grad-fill" style="width:${gradPct.toFixed(1)}%"></div></div>
+          <div class="gate-pills">
+            ${pill(g.days_ok, "90d Live")}
+            ${pill(g.usd_positive, "USD > 0")}
+            ${pill(g.btc_positive, "BTC > 0")}
+            ${pill(g.dd_ok, "DD ≤ 15%")}
+            ${pill(g.trades_ok, "Trades ≥ 10")}
+          </div>
+        </div>
         <div class="kv">
           <div>BTC Price: <b>${fmtUsd(st.last_price)}</b></div>
           <div>Max DD: <b>${(Number(st.max_drawdown || 0) * 100).toFixed(2)}%</b></div>
@@ -257,6 +330,23 @@
           <td>${r.retire_reason || ""}</td>
         </tr>
       `).join("");
+
+      const ot = data.olympic_trials;
+      const olympicMeta = document.getElementById("olympicMeta");
+      const olympicBody = document.getElementById("olympicBody");
+      if (ot && ot.slots) {
+        olympicMeta.textContent = (ot.run_utc ? ot.run_utc.slice(0, 16).replace("T", " ") + " UTC" : "") + (ot.arena_bars ? ` • ${ot.arena_bars} bars` : "");
+        const fmtSide = (r) => r ? `<b>${r.model_id || "—"}</b><br><span style="color:var(--muted)">USD ${fmtPct(r.usd_return)} | BTC ${fmtPct(r.btc_holding_return)} | DD ${(Number(r.max_dd || 0) * 100).toFixed(1)}% | Score ${Number(r.olympic_score || 0).toFixed(3)}</span>` : "—";
+        olympicBody.innerHTML = Object.entries(ot.slots).map(([slot, row]) => {
+          const dec = row.decision || {};
+          const winCls = dec.challenger_won ? "pos" : "";
+          const winTxt = dec.challenger_won ? "CHALLENGER WON" : `INCUMBENT HELD (${dec.reason || "ok"})`;
+          return `<tr><td><b>${slot}</b></td><td>${fmtSide(row.incumbent)}</td><td>${fmtSide(row.challenger)}</td><td class="${winCls}"><b>${winTxt}</b></td></tr>`;
+        }).join("");
+      } else {
+        olympicMeta.textContent = "Awaiting first weekly trial";
+        olympicBody.innerHTML = `<tr><td colspan="4" style="color:var(--muted)">No Olympic Trial results recorded yet.</td></tr>`;
+      }
 
       const tickTxt = data.last_tick_utc ? data.last_tick_utc.slice(0, 19).replace("T", " ") + " UTC" : "—";
       document.getElementById("lastSync").textContent = "Last Tick: " + tickTxt;
