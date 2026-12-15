@@ -1,0 +1,69 @@
+.profile-links {
+  --profile-ink: var(--navy);
+  --profile-border: var(--line);
+  --profile-surface: #fff;
+  --profile-hover: #e9eef6;
+  --profile-focus: var(--navy);
+  color: var(--profile-ink);
+}
+
+.welcome > .profile-links {
+  margin-top: 28px;
+  padding: 16px 0 4px;
+  border-top: 1px solid var(--profile-border);
+}
+
+.site-footer .profile-links {
+  --profile-ink: #f5f7fb;
+  --profile-border: #526582;
+  --profile-surface: var(--navy);
+  --profile-hover: var(--navy-700);
+  --profile-focus: #e5c85e;
+  padding-block: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+
+.profile-links-title {
+  margin: 0 0 8px;
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+.profile-links-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-links-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--profile-border);
+  border-radius: 999px;
+  background: var(--profile-surface);
+  color: var(--profile-ink);
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.profile-links-links a:hover {
+  background: var(--profile-hover);
+  border-color: var(--profile-focus);
+}
+
+.profile-links-links a:focus-visible {
+  outline: 2px solid var(--profile-focus);
+  outline-offset: 2px;
+}
+
+.profile-links-links svg {
+  flex: none;
+}
