@@ -168,7 +168,7 @@
     <div class="card" style="margin-bottom:16px;">
       <h2>Recent Paper Trades</h2>
       <table>
-        <thead><tr><th>Account</th><th>Time</th><th>Side</th><th>Price</th><th>Qty</th><th>Fee</th><th>Net PnL</th><th>Model</th></tr></thead>
+        <thead><tr><th>Account</th><th>Timestamp (UTC)</th><th>Side</th><th>Price</th><th>Qty</th><th>Fee</th><th>Net PnL</th><th>Model</th></tr></thead>
         <tbody id="tradesBody"></tbody>
       </table>
     </div>
@@ -181,7 +181,7 @@
         <button type="button" class="ghost" data-slot="spot_4h" aria-pressed="false">4H Spot</button>
       </div>
       <table>
-        <thead><tr><th>Account</th><th>Model ID</th><th>Start Eq</th><th>End Eq</th><th>PnL</th><th>Max DD</th><th>Trades</th><th>Reason</th></tr></thead>
+        <thead><tr><th>Account</th><th>Retired At (UTC)</th><th>Model ID</th><th>Start Eq</th><th>End Eq</th><th>PnL</th><th>Max DD</th><th>Trades</th><th>Reason</th></tr></thead>
         <tbody id="retiredBody"></tbody>
       </table>
     </div>
@@ -201,6 +201,12 @@
 
     function fmtUsd(v) { return "$" + Number(v || 0).toFixed(2); }
     function fmtPct(v) { const n = Number(v || 0) * 100; return (n >= 0 ? "+" : "") + n.toFixed(2) + "%"; }
+    function fmtUtc(ts, withSec = false) {
+      if (ts == null || ts === "") return "—";
+      const n = Number(ts);
+      const iso = Number.isFinite(n) && n > 1e9 ? new Date(n > 1e12 ? n : n * 1000).toISOString() : String(ts);
+      return iso.slice(0, withSec ? 19 : 16).replace("T", " ") + " UTC";
+    }
 
     async function fetchSnapshot() {
       const repo = (localStorage.getItem(KEY_REPO) || "pcooma/btc-paper-trader").trim();
@@ -334,6 +340,7 @@
           ${isFutures && direction !== 0 ? `<div>Liq Price: <b>${Number(st.liquidation_price) > 0 ? fmtUsd(st.liquidation_price) : "—"}</b></div>` : ""}
           <div>Trades: <b>${st.total_trades || 0}</b></div>
           <div>Active: <b>${activeId}</b></div>
+          <div>Active Since: <b>${fmtUtc(st.model_start_utc)}</b></div>
           <div>Pending: <b>${pendId || "—"}</b></div>
           <div class="kv-wide">${equitySparkline(st.equity_curve)}</div>
         </div>
@@ -352,9 +359,11 @@
         const end = r.end_equity ?? r.final_equity;
         const pnl = r.pnl_usd ?? r.realized_pnl;
         const pnlPct = r.pnl_pct ?? (Number(start) && end != null ? (end - start) / start : 0);
+        const retiredTs = fmtUtc(r.retired_utc || r.retired_at);
         return `
           <tr>
             <td>${accountLabels[r.slot] || r.slot}</td>
+            <td>${retiredTs}</td>
             <td>${r.model_id}</td>
             <td>${money(start)}</td>
             <td>${money(end)}</td>
@@ -364,7 +373,7 @@
             <td>${r.retire_reason || ""}</td>
           </tr>
         `;
-      }).join("") || '<tr><td colspan="8">No retired scorecards for this filter.</td></tr>';
+      }).join("") || '<tr><td colspan="9">No retired scorecards for this filter.</td></tr>';
     }
 
     async function refreshAll() {
@@ -380,7 +389,7 @@
       document.getElementById("tradesBody").innerHTML = allTrades.map(t => `
         <tr>
           <td>${t.acct}</td>
-          <td>${t.timestamp_utc ? t.timestamp_utc.slice(0, 19).replace("T", " ") : t.time}</td>
+          <td>${fmtUtc(t.timestamp_utc || t.time, true)}</td>
           <td>${t.side}</td>
           <td>${fmtUsd(t.price)}</td>
           <td>${Math.abs(Number(t.qty || 0)).toFixed(5)}</td>
