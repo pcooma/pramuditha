@@ -636,10 +636,112 @@ code {
 .dialog-body ul { padding-left: 20px; }
 .dialog-footer { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 
+/* Starter Pack Lead Capture */
+.starter-section { background: linear-gradient(135deg, #f5f8fc 0%, #eaf3f4 100%); border-top: 1px solid var(--line); }
+.starter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.starter-copy p { color: var(--muted); }
+.starter-highlights { margin: 16px 0 0; padding-left: 18px; color: var(--navy); font-weight: 600; display: grid; gap: 6px; }
+.starter-card {
+  padding: 28px;
+  border-radius: var(--radius);
+  background: var(--white);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.starter-form { display: grid; gap: 14px; }
+.form-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-row { display: grid; gap: 6px; }
+.form-row label { font-size: .86rem; font-weight: 700; color: var(--navy); }
+.form-row input, .form-row select {
+  width: 100%;
+  min-height: 44px;
+  padding: .55em .85em;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.form-error { margin: 0; color: var(--danger); font-size: .88rem; font-weight: 700; }
+.starter-submit { width: 100%; margin-top: 4px; }
+.starter-unlocked h3 { margin: 10px 0 14px; font-size: 1.3rem; }
+.starter-pdf-list { display: grid; gap: 12px; }
+.pdf-download-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.pdf-download-card strong { display: block; color: var(--navy); font-size: .95rem; }
+.pdf-download-card span { color: var(--muted); font-size: .82rem; }
+
+/* Course Level & Status Pills */
+.course-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+.status-pill {
+  padding: .2em .7em;
+  border-radius: 999px;
+  font-size: .74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.status-pill.live { background: var(--success-bg); color: var(--success); }
+.status-pill.soon { background: var(--gold-soft); color: #7a5c00; }
+.level-tag {
+  padding: .2em .7em;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--navy);
+  font-size: .76rem;
+  font-weight: 700;
+}
+
+/* Instructor Trust Section */
+.instructor-section { background: var(--white); border-top: 1px solid var(--line); }
+.instructor-grid { display: grid; grid-template-columns: .72fr 1.28fr; gap: 44px; align-items: center; }
+.portrait-card {
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.portrait-card img { width: 100%; height: auto; object-fit: cover; }
+.portrait-caption { padding: 16px 20px; background: var(--navy); color: var(--white); }
+.portrait-caption strong { display: block; font-size: 1.05rem; }
+.portrait-caption span { font-size: .84rem; color: #d3dfec; }
+.instructor-copy p { color: var(--muted); }
+.credential-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.credential-pills span {
+  padding: .38em .85em;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-size: .84rem;
+  font-weight: 700;
+}
+
+/* Guarantee Bar */
+.guarantee-bar {
+  margin-top: 24px;
+  padding: 16px 22px;
+  border-radius: 14px;
+  background: var(--gold-soft);
+  border: 1px solid #ebd794;
+  color: var(--ink);
+  text-align: center;
+  font-size: .95rem;
+}
+
 /* Responsive */
 @media (max-width: 960px) {
-  .hero-grid, .diagnostic-grid, .method-grid, .workflow-grid, .pricing-grid { grid-template-columns: 1fr; }
-  .resource-grid { grid-template-columns: 1fr; }
+  .hero-grid, .diagnostic-grid, .method-grid, .workflow-grid, .pricing-grid, .starter-grid, .instructor-grid { grid-template-columns: 1fr; }
+  .resource-grid, .form-split { grid-template-columns: 1fr; }
   .breakdown-grid { grid-template-columns: repeat(2, 1fr); }
   .footer-grid { grid-template-columns: 1fr; }
 }

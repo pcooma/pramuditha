@@ -46,8 +46,9 @@
       <nav id="main-nav" class="main-nav" aria-label="Primary navigation">
         <a href="#method">Method</a>
         <a href="#self-test">Self-Test</a>
+        <a href="#starter-pack">Free Samples</a>
         <a href="#subjects">Subjects</a>
-        <a href="#classroom">Google Classroom</a>
+        <a href="#instructor">Instructor</a>
         <a href="#pricing">Pricing</a>
         <a id="header-classroom-link" class="nav-cta" href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer">Classroom Login</a>
       </nav>
@@ -192,6 +193,59 @@
       </div>
     </section>
 
+    <section class="section starter-section" id="starter-pack">
+      <div class="wrap starter-grid">
+        <div class="starter-copy">
+          <p class="eyebrow">Free Starter Pack (2 A4 PDFs)</p>
+          <h2>Download Real Guided Discovery Notes &amp; Revision Papers</h2>
+          <p>See the exact quality of our teaching materials before you enrol. Enter your details to unlock both watermarked Edexcel Topic 01 A4 PDFs immediately—including a visual Mind Map and a 25-minute Bloom’s Revision Paper with mark scheme.</p>
+          <ul class="starter-highlights">
+            <li>PDF 1: Quadratics Guided Discovery Note + Vector A4 Mind Map</li>
+            <li>PDF 2: 20-Mark Bloom’s Revision Paper + Examiner Solutions</li>
+          </ul>
+        </div>
+
+        <div class="starter-card">
+          <form id="starter-form" class="starter-form" novalidate>
+            <div class="form-row">
+              <label for="lead-name">Student or Parent Name</label>
+              <input id="lead-name" name="name" type="text" required placeholder="e.g. Kavindu / Sarah" autocomplete="name" />
+            </div>
+            <div class="form-row">
+              <label for="lead-email">Email Address</label>
+              <input id="lead-email" name="email" type="email" required placeholder="you@example.com" autocomplete="email" />
+            </div>
+            <div class="form-split">
+              <div class="form-row">
+                <label for="lead-level">Exam Level</label>
+                <select id="lead-level" name="level">
+                  <option value="IGCSE">IGCSE / O-Level</option>
+                  <option value="AS/A-Level">AS &amp; A-Level</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="lead-board">Preferred Track</label>
+                <select id="lead-board" name="track">
+                  <option value="Edexcel Maths">Edexcel Maths</option>
+                  <option value="Cambridge Maths">Cambridge Maths</option>
+                  <option value="Edexcel Physics">Edexcel Physics</option>
+                  <option value="Cambridge Physics">Cambridge Physics</option>
+                </select>
+              </div>
+            </div>
+            <p id="starter-error" class="form-error" hidden></p>
+            <button class="button button-primary starter-submit" type="submit">Unlock Free Sample PDFs</button>
+          </form>
+
+          <div id="starter-unlocked" class="starter-unlocked" hidden>
+            <span class="sample-badge">Unlocked · Ready to Download</span>
+            <h3>Your Topic 01 Sample PDFs</h3>
+            <div id="starter-pdf-list" class="starter-pdf-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section subjects-section" id="subjects">
       <div class="wrap">
         <div class="section-heading">
@@ -238,6 +292,30 @@
       </div>
     </section>
 
+    <section class="section instructor-section" id="instructor">
+      <div class="wrap instructor-grid">
+        <div class="portrait-card">
+          <img src="../assets/pramuditha.jpg" alt="Pramuditha Coomasaru" width="460" height="575" loading="lazy" />
+          <div class="portrait-caption">
+            <strong>Pramuditha Coomasaru</strong>
+            <span>University Lecturer &amp; PhD Researcher (SLIIT) · 10+ Years Teaching</span>
+          </div>
+        </div>
+        <div class="instructor-copy">
+          <p class="eyebrow">Meet Your Instructor</p>
+          <h2>Built by a University Lecturer, Researcher &amp; Quantitative Analyst</h2>
+          <p>With over a decade of university lecturing experience in Quantity Surveying and quantitative analysis at SLIIT, Sri Lanka, I design every study pack around how students actually build lasting mathematical and physical intuition—not rote formula memorisation.</p>
+          <p>Each topic pairs Guided Discovery prompts with Bloom’s Taxonomy progression and examiner-aligned mark schemes so both Sri Lankan and international students can self-study with confidence.</p>
+          <div class="credential-pills">
+            <span>10+ Years Lecturing</span>
+            <span>PhD Researcher (SLIIT)</span>
+            <span>Edexcel &amp; CAIE Alignment</span>
+          </div>
+          <a class="inline-link" href="../consultancy/#about">View full academic &amp; professional profile →</a>
+        </div>
+      </div>
+    </section>
+
     <section class="section pricing-section" id="pricing">
       <div class="wrap">
         <div class="section-heading center">
@@ -251,6 +329,9 @@
         </div>
 
         <div id="pricing-grid" class="pricing-grid"></div>
+        <div class="guarantee-bar">
+          <strong>7-Day Satisfaction Guarantee:</strong> Try the Classroom notes, mind maps, and revision quizzes risk-free. If the structure does not fit your learning style within 7 days of enrolment, request a full refund via WhatsApp or email.
+        </div>
       </div>
     </section>
 
@@ -320,6 +401,22 @@
       <div class="dialog-footer">
         <a class="button button-primary" href="#pricing" id="sample-dialog-enrol">Unlock Full Topic Pack</a>
         <button class="button button-outline" type="button" id="sample-dialog-dismiss">Close Preview</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="checkout-dialog" class="sample-dialog" aria-labelledby="checkout-dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <span id="checkout-dialog-badge" class="sample-badge">Enrolment &amp; Payment</span>
+        <button id="checkout-dialog-close" class="dialog-close" type="button" aria-label="Close enrolment dialog">×</button>
+      </div>
+      <h3 id="checkout-dialog-title"></h3>
+      <p id="checkout-dialog-subtitle" class="dialog-course"></p>
+      <div id="checkout-dialog-body" class="dialog-body"></div>
+      <div class="dialog-footer">
+        <a class="button whatsapp-button" href="#" target="_blank" rel="noopener noreferrer" id="checkout-dialog-whatsapp">Confirm via WhatsApp</a>
+        <a class="button button-outline" href="#" id="checkout-dialog-email">Email Enrolment Request</a>
       </div>
     </div>
   </dialog>

@@ -27,6 +27,35 @@
     headerClassroomLink.href = cfg.classroom.portalUrl;
   }
 
+  // Optional 0-cookie analytics (Cloudflare Web Analytics or GA4 when configured)
+  function initAnalytics() {
+    const cfToken = cfg.analytics?.cloudflareBeaconToken;
+    const gaId = cfg.analytics?.ga4MeasurementId;
+    if (cfToken) {
+      const s = document.createElement('script');
+      s.defer = true;
+      s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      s.dataset.cfBeacon = JSON.stringify({ token: cfToken });
+      document.head.appendChild(s);
+    }
+    if (gaId) {
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function gtag() { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', gaId);
+    }
+  }
+
+  function trackEvent(eventName, detail = {}) {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', eventName, detail);
+    }
+  }
+
   // =========================================================================
   // 1. DIAGNOSTIC SELF-TEST
   // =========================================================================
@@ -360,7 +389,11 @@
     panelContainer.innerHTML = `
       <div class="course-header">
         <div>
-          <span class="course-board">${course.board}</span>
+          <div class="course-meta-row">
+            <span class="course-board">${course.board}</span>
+            ${course.status ? `<span class="status-pill ${course.statusType || 'soon'}">${course.status}</span>` : ''}
+            ${course.levels ? `<span class="level-tag">${course.levels}</span>` : ''}
+          </div>
           <h3>${course.title}</h3>
           <p>${course.summary}</p>
         </div>
@@ -382,18 +415,21 @@
                 <div class="resource-grid">
                   ${topic.resources
                     .map((res) => {
+                      const isPdf = res.access === 'pdf' && res.pdfUrl;
                       const isFree = res.access === 'free' && res.sampleId;
+                      let actionHtml = `<a class="resource-btn locked" href="#pricing">Google Classroom</a>`;
+                      if (isPdf) {
+                        actionHtml = `<a class="resource-btn free" href="${res.pdfUrl}" target="_blank" rel="noopener noreferrer">Download PDF</a>`;
+                      } else if (isFree) {
+                        actionHtml = `<button class="resource-btn free" type="button" data-sample="${res.sampleId}">Free Sample</button>`;
+                      }
                       return `
                         <div class="resource-card">
                           <div class="resource-meta">
                             <small>${res.type}</small>
                             <strong>${res.label}</strong>
                           </div>
-                          ${
-                            isFree
-                              ? `<button class="resource-btn free" type="button" data-sample="${res.sampleId}">Free Sample</button>`
-                              : `<a class="resource-btn locked" href="#pricing">Google Classroom</a>`
-                          }
+                          ${actionHtml}
                         </div>
                       `;
                     })
@@ -412,11 +448,119 @@
   }
 
   // =========================================================================
-  // 3. DUAL-CURRENCY PRICING (LKR / USD)
+  // 3. FREE STARTER PACK LEAD CAPTURE (2 DOWNLOADABLE SAMPLE PDFS)
+  // =========================================================================
+  const starterForm = document.getElementById('starter-form');
+  const starterError = document.getElementById('starter-error');
+  const starterUnlocked = document.getElementById('starter-unlocked');
+  const starterPdfList = document.getElementById('starter-pdf-list');
+
+  function renderSamplePdfCards() {
+    if (!starterPdfList || !cfg.samplePdfs) return;
+    starterPdfList.innerHTML = cfg.samplePdfs
+      .map((pdf) => `
+        <div class="pdf-download-card">
+          <div>
+            <strong>${pdf.title}</strong>
+            <span>${pdf.subtitle}</span>
+          </div>
+          <a class="resource-btn free" href="${pdf.url}" target="_blank" rel="noopener noreferrer">Download PDF</a>
+        </div>
+      `)
+      .join('');
+  }
+
+  starterForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const nameInput = document.getElementById('lead-name');
+    const emailInput = document.getElementById('lead-email');
+    const levelInput = document.getElementById('lead-level');
+    const trackInput = document.getElementById('lead-board');
+
+    const name = nameInput?.value.trim() || '';
+    const email = emailInput?.value.trim() || '';
+    if (!name || !email || !email.includes('@')) {
+      starterError.textContent = 'Please enter your name and a valid email address to unlock the PDFs.';
+      starterError.hidden = false;
+      return;
+    }
+
+    starterError.hidden = true;
+    const endpoint = cfg.leadCapture?.formEndpoint;
+    if (endpoint) {
+      try {
+        await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            name,
+            email,
+            level: levelInput?.value || '',
+            track: trackInput?.value || '',
+            source: 'pcooma.com/learning'
+          })
+        });
+      } catch (_) {
+        // Non-blocking: still unlock the free samples immediately for the visitor
+      }
+    }
+
+    trackEvent('starter_pack_unlocked', { track: trackInput?.value, level: levelInput?.value });
+    renderSamplePdfCards();
+    starterForm.hidden = true;
+    starterUnlocked.hidden = false;
+  });
+
+  // =========================================================================
+  // 4. DUAL-CURRENCY PRICING (LKR / USD) & ENROLMENT DIALOG
   // =========================================================================
   let activeCurrency = 'LKR';
   const pricingGrid = document.getElementById('pricing-grid');
   const currencyBtns = document.querySelectorAll('.curr-btn');
+
+  const checkoutDialog = document.getElementById('checkout-dialog');
+  const checkoutTitle = document.getElementById('checkout-dialog-title');
+  const checkoutSubtitle = document.getElementById('checkout-dialog-subtitle');
+  const checkoutBody = document.getElementById('checkout-dialog-body');
+  const checkoutWhatsapp = document.getElementById('checkout-dialog-whatsapp');
+  const checkoutEmail = document.getElementById('checkout-dialog-email');
+
+  document.getElementById('checkout-dialog-close')?.addEventListener('click', () => checkoutDialog.close());
+  checkoutDialog?.addEventListener('click', (event) => {
+    if (event.target === checkoutDialog) checkoutDialog.close();
+  });
+
+  function openCheckoutDialog(tier, currency, price) {
+    if (!checkoutDialog) return;
+    const isLkr = currency === 'LKR';
+    const bank = cfg.bankTransfer || {};
+    const msg = `Hello Pramuditha, I would like to enrol in "${tier.name}" (${price}) for Google Classroom access. My Google email is: `;
+
+    checkoutTitle.textContent = `${tier.name} — ${price}`;
+    checkoutSubtitle.textContent = isLkr
+      ? 'Sri Lanka Enrolment (Bank Transfer / PayHere Verification)'
+      : 'International Enrolment (Instant Card Checkout Setup)';
+
+    checkoutBody.innerHTML = isLkr
+      ? `
+        <p>Complete your LKR enrolment in two quick steps:</p>
+        <ul>
+          <li><strong>Bank:</strong> ${bank.bankName || 'Sri Lankan Bank Transfer'}</li>
+          <li><strong>Account Name:</strong> ${bank.accountName || 'Pramuditha Coomasaru'}</li>
+          <li><strong>Account Details:</strong> ${bank.accountNumber || 'Shared immediately via WhatsApp'}</li>
+        </ul>
+        <p>Send your transfer slip and your <strong>Google email address</strong> via WhatsApp below to receive your private Google Classroom invite within a few hours.</p>
+      `
+      : `
+        <p>International card checkout (${price}) gives you 12-month private Google Classroom access.</p>
+        <p>Click <strong>Confirm via WhatsApp</strong> or <strong>Email Enrolment Request</strong> below with your preferred subject (Edexcel/Cambridge Maths or Physics) and your Google email address to receive your direct payment link and Classroom invite.</p>
+      `;
+
+    checkoutWhatsapp.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
+    checkoutEmail.href = `mailto:${contactEmail}?subject=${encodeURIComponent(`Enrolment: ${tier.name} (${price})`)}&body=${encodeURIComponent(msg)}`;
+    trackEvent('checkout_opened', { tier: tier.id, currency });
+    checkoutDialog.showModal();
+  }
 
   function renderPricing() {
     if (!pricingGrid || !cfg.pricing) return;
@@ -426,9 +570,13 @@
         const price = isLkr ? tier.lkrPrice : tier.usdPrice;
         const note = isLkr ? tier.lkrNote : tier.usdNote;
         const rawUrl = isLkr ? tier.checkoutUrlLkr : tier.checkoutUrlUsd;
-        const fallbackMsg = `Hello Pramuditha, I would like to enrol in "${tier.name}" (${price}) for Google Classroom access. My Google email is: `;
-        const href = rawUrl || `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(fallbackMsg)}`;
-        const isExternal = href.startsWith('http');
+        const isAnchor = rawUrl && rawUrl.startsWith('#');
+        const isExternal = rawUrl && rawUrl.startsWith('http');
+
+        let ctaHtml = `<button class="button ${tier.highlighted ? 'button-primary' : 'button-outline'}" type="button" data-enrol-tier="${tier.id}">${tier.ctaLabel}</button>`;
+        if (isExternal || isAnchor) {
+          ctaHtml = `<a class="button ${tier.highlighted ? 'button-primary' : 'button-outline'}" href="${rawUrl}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''}>${tier.ctaLabel}</a>`;
+        }
 
         return `
           <article class="price-card${tier.highlighted ? ' featured' : ''}">
@@ -441,15 +589,20 @@
               ${tier.features.map((f) => `<li>${f}</li>`).join('')}
             </ul>
             <p class="price-note">${note}</p>
-            <a
-              class="button ${tier.highlighted ? 'button-primary' : 'button-outline'}"
-              href="${href}"
-              ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''}
-            >${tier.ctaLabel}</a>
+            ${ctaHtml}
           </article>
         `;
       })
       .join('');
+
+    pricingGrid.querySelectorAll('[data-enrol-tier]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tier = cfg.pricing.find((t) => t.id === btn.dataset.enrolTier);
+        if (!tier) return;
+        const price = activeCurrency === 'LKR' ? tier.lkrPrice : tier.usdPrice;
+        openCheckoutDialog(tier, activeCurrency, price);
+      });
+    });
   }
 
   currencyBtns.forEach((btn) => {
@@ -465,6 +618,7 @@
   });
 
   // Initialise all modules
+  initAnalytics();
   resetQuiz('maths');
   renderTabs();
   renderCoursePanel();

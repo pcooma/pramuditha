@@ -2,13 +2,44 @@
 
 /**
  * Centralised configuration for pcooma.com/learning/
- * Edit prices, checkout links, and Google Classroom URLs here without touching HTML.
+ * Edit prices, checkout links, bank details, analytics tokens, and Google Classroom URLs here.
  */
 window.LEARNING_CONFIG = {
   contact: {
     whatsappNumber: '94777728081',
     email: 'p.cooma@gmail.com'
   },
+
+  analytics: {
+    cloudflareBeaconToken: '', // Paste Cloudflare Web Analytics token to enable 0-cookie tracking
+    ga4MeasurementId: ''     // Or paste GA4 Measurement ID (e.g. G-XXXXXXXXXX)
+  },
+
+  leadCapture: {
+    // Optional: paste your Formspree or Google Apps Script webhook URL to store leads automatically.
+    // Even when left blank, submitting the form immediately unlocks both Sample PDFs for the visitor.
+    formEndpoint: ''
+  },
+
+  bankTransfer: {
+    bankName: 'Commercial Bank / Sampath Bank (Confirmed on WhatsApp)',
+    accountName: 'Pramuditha Coomasaru',
+    accountNumber: 'Provided immediately upon WhatsApp confirmation',
+    branch: 'Sri Lanka (LKR Local Transfer)'
+  },
+
+  samplePdfs: [
+    {
+      title: 'Guided Discovery Short Note & Visual Mind Map (Topic 01)',
+      subtitle: 'Edexcel Maths · Quadratics & Discriminant (2-page A4 PDF)',
+      url: 'samples/Edexcel_Maths_Topic01_Guided_Discovery_MindMap_Sample.pdf'
+    },
+    {
+      title: 'Bloom’s-Tiered Revision Paper & Mark Scheme (Topic 01)',
+      subtitle: 'Edexcel Maths · 25-Min Timed Paper + Examiner Solutions (2-page A4 PDF)',
+      url: 'samples/Edexcel_Maths_Topic01_Blooms_Revision_Paper_Sample.pdf'
+    }
+  ],
 
   classroom: {
     portalUrl: 'https://classroom.google.com/',
@@ -20,46 +51,46 @@ window.LEARNING_CONFIG = {
     }
   },
 
-  // Indicative placeholder prices — update amounts and checkout URLs before launch.
-  // Leaving checkoutUrl empty automatically routes the button to a pre-filled WhatsApp enrolment message.
+  // Firm launch pricing — paste your live PayHere (LKR) and Gumroad / Lemon Squeezy (USD) checkout URLs below.
   pricing: [
     {
       id: 'starter',
-      name: 'Diagnostic & Free Samples',
+      name: 'Diagnostic & Free Starter Pack',
       badge: 'Free Entry',
       lkrPrice: 'LKR 0',
       usdPrice: '$0',
       cadence: 'Instant access',
-      description: 'Identify your current level and experience Guided Discovery notes before committing.',
+      description: 'Assess your current level and download two full A4 sample PDFs before enrolling.',
       features: [
         '6-question Maths & Physics Diagnostic Self-Test',
         'Personalised Bloom’s level recommendation',
-        'Free sample Short Notes, Mind Maps & Worked Past Papers',
-        'Direct level summary via WhatsApp or Email'
+        '2 downloadable A4 Sample PDFs (Mind Map + Revision Paper)',
+        'Direct level review via WhatsApp or Email'
       ],
       lkrNote: 'No payment required.',
       usdNote: 'No payment required.',
-      checkoutUrlLkr: '#self-test',
-      checkoutUrlUsd: '#self-test',
-      ctaLabel: 'Start Free Diagnostic',
+      checkoutUrlLkr: '#starter-pack',
+      checkoutUrlUsd: '#starter-pack',
+      ctaLabel: 'Get Free Starter Pack',
       highlighted: false
     },
     {
       id: 'topicPack',
       name: 'Single-Subject Classroom Pass',
-      badge: 'Most Popular',
+      badge: 'Flagship Pass',
       lkrPrice: 'LKR 7,500',
       usdPrice: '$29',
-      cadence: 'Indicative one-time pass per subject',
-      description: 'Full Google Classroom access to one exam track with topic-wise notes, mind maps, and classified papers.',
+      cadence: 'One-time fee · 12-month Classroom access',
+      description: 'Complete self-study pack inside a private Google Classroom for one exam track.',
       features: [
-        'Complete Guided Discovery Short Notes (all core topics)',
-        'Visual Mind Maps for rapid formula & concept recall',
-        'Topic-Classified Past Papers with examiner mark schemes',
-        'Bloom’s-tiered Revision Papers & auto-graded Classroom quizzes'
+        '12+ Guided Discovery Short Notes (core syllabus units)',
+        '12+ Printable A4 Visual Mind Maps',
+        '200+ Classified Past Paper Questions + Mark Schemes',
+        '4 Bloom’s-Tiered Revision Papers + auto-graded quizzes',
+        '7-day satisfaction guarantee'
       ],
-      lkrNote: 'Pay via Sri Lankan Bank Transfer, PayHere, or WhatsApp verification.',
-      usdNote: 'Pay internationally by card via Lemon Squeezy or Gumroad.',
+      lkrNote: 'Pay via Sri Lankan Bank Transfer, PayHere, or WhatsApp slip verification.',
+      usdNote: 'Instant card / Apple Pay checkout via Gumroad or Lemon Squeezy.',
       checkoutUrlLkr: '',
       checkoutUrlUsd: '',
       ctaLabel: 'Enrol in Subject Pass',
@@ -67,19 +98,20 @@ window.LEARNING_CONFIG = {
     },
     {
       id: 'mastery',
-      name: 'Full Mastery + Marked Scripts',
-      badge: 'Guided Support',
+      name: 'Guided Mastery + Marked Scripts',
+      badge: '1-to-1 Feedback',
       lkrPrice: 'LKR 12,500',
       usdPrice: '$49',
-      cadence: 'Indicative monthly mentorship',
-      description: 'Combines full Google Classroom self-study access with marked revision scripts and targeted feedback.',
+      cadence: 'Per month · Cancel anytime',
+      description: 'Full Google Classroom self-study access plus personalised marking and study planning.',
       features: [
         'Everything in the Single-Subject Classroom Pass',
-        'Monthly marked revision papers with line-by-line feedback',
-        'Progressive gap-closing study plan based on your diagnostic',
-        'Priority Q&A support inside Google Classroom & WhatsApp'
+        '4 marked revision scripts per month with line-by-line feedback',
+        'Progressive study roadmap built from your diagnostic score',
+        'Priority Q&A support inside Google Classroom & WhatsApp',
+        '7-day satisfaction guarantee'
       ],
-      lkrNote: 'Sri Lankan Bank Transfer / PayHere (customisable per exam sitting).',
+      lkrNote: 'Sri Lankan Bank Transfer / PayHere monthly plan.',
       usdNote: 'International card subscription via Lemon Squeezy / Gumroad.',
       checkoutUrlLkr: '',
       checkoutUrlUsd: '',
@@ -92,29 +124,32 @@ window.LEARNING_CONFIG = {
     {
       id: 'edexcel-maths',
       tabLabel: 'Edexcel Maths',
-      title: 'Edexcel International AS / A-Level & IGCSE Mathematics',
+      title: 'Edexcel International GCSE (4MA1) & AS/A-Level Mathematics (WMA11–14)',
       board: 'Pearson Edexcel',
+      levels: 'IGCSE 4MA1 · IAL Pure 1–4, M1 & S1',
+      status: 'Enrolling Now — Flagship',
+      statusType: 'live',
       classroomKey: 'edexcelMaths',
-      summary: 'Structured around Pure Mathematics, Mechanics, and Statistics with Guided Discovery derivations and exam-board mark scheme alignment.',
+      summary: 'Structured around Pure Mathematics, Mechanics, and Statistics with Guided Discovery derivations and strict Edexcel mark scheme alignment.',
       topics: [
         {
           id: 'edexcel-maths-alg',
           code: 'Topic 01',
           title: 'Algebra, Indices, Surds & Quadratics',
-          level: 'Foundation -> Analysis',
+          level: 'IGCSE & IAL P1 · Foundation -> Analysis',
           description: 'Derive index laws from first principles, master discriminant conditions, and solve disguised quadratic equations.',
           resources: [
-            { type: 'Short Notes', label: 'Guided Discovery: Discriminant & Roots', access: 'free', sampleId: 'sample-discriminant' },
-            { type: 'Mind Map', label: 'Quadratic Forms & Transformations Map', access: 'free', sampleId: 'sample-mindmap-quadratics' },
+            { type: 'Short Notes & Mind Map', label: 'Guided Discovery Note + A4 Mind Map (PDF)', access: 'pdf', pdfUrl: 'samples/Edexcel_Maths_Topic01_Guided_Discovery_MindMap_Sample.pdf' },
+            { type: 'Revision Paper', label: 'Bloom’s 25-Min Paper + Mark Scheme (PDF)', access: 'pdf', pdfUrl: 'samples/Edexcel_Maths_Topic01_Blooms_Revision_Paper_Sample.pdf' },
             { type: 'Past Papers', label: 'Edexcel Classified Pack (2018–2025) + MS', access: 'classroom' },
-            { type: 'Revision Papers', label: 'Bloom’s Tiered Drill Set A & B', access: 'classroom' }
+            { type: 'Interactive Preview', label: 'Quick Discriminant Concept Check', access: 'free', sampleId: 'sample-discriminant' }
           ]
         },
         {
           id: 'edexcel-maths-calc',
           code: 'Topic 02',
           title: 'Differentiation & Optimisation',
-          level: 'Application -> Synthesis',
+          level: 'IAL P1/P2 · Application -> Synthesis',
           description: 'Move from gradient limits to stationary points, second-derivative classification, and real-world optimisation.',
           resources: [
             { type: 'Short Notes', label: 'First Principles to Turning Points', access: 'classroom' },
@@ -127,7 +162,7 @@ window.LEARNING_CONFIG = {
           id: 'edexcel-maths-trig',
           code: 'Topic 03',
           title: 'Trigonometric Identities & Equations',
-          level: 'Application -> Analysis',
+          level: 'IGCSE & IAL P2 · Application -> Analysis',
           description: 'Visualise unit-circle symmetries, prove identities systematically, and avoid lost roots in interval equations.',
           resources: [
             { type: 'Short Notes', label: 'Unit Circle & CAST Discovery Guide', access: 'classroom' },
@@ -140,7 +175,7 @@ window.LEARNING_CONFIG = {
           id: 'edexcel-maths-mech',
           code: 'Topic 04',
           title: 'Kinematics & Forces (Mechanics)',
-          level: 'Core -> Exam Synthesis',
+          level: 'IAL M1 · Core -> Exam Synthesis',
           description: 'Connect velocity-time graphs to suvat equations and resolve forces cleanly on inclined planes.',
           resources: [
             { type: 'Short Notes', label: 'Free-Body Diagrams & Resolving Forces', access: 'classroom' },
@@ -154,8 +189,11 @@ window.LEARNING_CONFIG = {
     {
       id: 'cambridge-maths',
       tabLabel: 'Cambridge Maths',
-      title: 'Cambridge CAIE IGCSE & AS/A-Level Mathematics (9709 / 0580)',
+      title: 'Cambridge CAIE IGCSE (0580) & AS/A-Level Mathematics (9709)',
       board: 'Cambridge Assessment (CAIE)',
+      levels: 'IGCSE 0580 · AS/A-Level 9709 (P1, P3, M1, S1)',
+      status: 'Pre-Enrolment Open',
+      statusType: 'soon',
       classroomKey: 'cambridgeMaths',
       summary: 'Built for CAIE Pure, Probability & Statistics, and Mechanics with strict attention to exact-value working and multi-step proofs.',
       topics: [
@@ -163,7 +201,7 @@ window.LEARNING_CONFIG = {
           id: 'caie-maths-func',
           code: 'Topic 01',
           title: 'Functions, Domain, Range & Inverses',
-          level: 'Foundation -> Application',
+          level: 'AS 9709 P1 · Foundation -> Application',
           description: 'Understand one-to-one conditions, composite mappings, and graphical reflection across y = x.',
           resources: [
             { type: 'Short Notes', label: 'Guided Discovery: Why Inverses Need 1-to-1', access: 'free', sampleId: 'sample-functions' },
@@ -176,7 +214,7 @@ window.LEARNING_CONFIG = {
           id: 'caie-maths-int',
           code: 'Topic 02',
           title: 'Integration, Area & Volumes of Revolution',
-          level: 'Application -> Analysis',
+          level: 'AS/A-Level 9709 · Application -> Analysis',
           description: 'Build intuition from Riemann sums to improper integrals and axis-rotation volumes.',
           resources: [
             { type: 'Short Notes', label: 'Reversing Differentiation & Area Traps', access: 'classroom' },
@@ -189,7 +227,7 @@ window.LEARNING_CONFIG = {
           id: 'caie-maths-prob',
           code: 'Topic 03',
           title: 'Probability, Permutations & Normal Distribution',
-          level: 'Core -> Analysis',
+          level: 'AS 9709 S1 · Core -> Analysis',
           description: 'Eliminate counting errors using structured tree diagrams, conditional probability, and z-score standardisation.',
           resources: [
             { type: 'Short Notes', label: 'Conditional Probability & Tree Logic', access: 'classroom' },
@@ -202,7 +240,7 @@ window.LEARNING_CONFIG = {
           id: 'caie-maths-vec',
           code: 'Topic 04',
           title: 'Vectors, Complex Numbers & Differential Equations',
-          level: 'Analysis -> Synthesis',
+          level: 'A-Level 9709 P3 · Analysis -> Synthesis',
           description: 'Master scalar products, Argand diagrams, and separating variables in Paper 3.',
           resources: [
             { type: 'Short Notes', label: '3D Vector Lines & Intersection Geometry', access: 'classroom' },
@@ -216,8 +254,11 @@ window.LEARNING_CONFIG = {
     {
       id: 'edexcel-physics',
       tabLabel: 'Edexcel Physics',
-      title: 'Edexcel International AS / A-Level & IGCSE Physics',
+      title: 'Edexcel International GCSE (4PH1) & AS/A-Level Physics (WPH11–16)',
       board: 'Pearson Edexcel',
+      levels: 'IGCSE 4PH1 · IAL Units 1–6',
+      status: 'Pre-Enrolment Open',
+      statusType: 'soon',
       classroomKey: 'edexcelPhysics',
       summary: 'Connect physical intuition, mathematical derivations, and Edexcel Core Practical experimental evaluation.',
       topics: [
@@ -225,7 +266,7 @@ window.LEARNING_CONFIG = {
           id: 'edexcel-phys-mech',
           code: 'Topic 01',
           title: 'Mechanics, Momentum & Energy Conservation',
-          level: 'Foundation -> Application',
+          level: 'IGCSE & IAL Unit 1 · Foundation -> Application',
           description: 'Resolve vector components, apply impulse-momentum conservation, and evaluate elastic vs inelastic collisions.',
           resources: [
             { type: 'Short Notes', label: 'Guided Discovery: Impulse & Momentum', access: 'free', sampleId: 'sample-momentum' },
@@ -238,7 +279,7 @@ window.LEARNING_CONFIG = {
           id: 'edexcel-phys-elec',
           code: 'Topic 02',
           title: 'DC Circuits, EMF & Internal Resistance',
-          level: 'Application -> Analysis',
+          level: 'IAL Unit 2 · Application -> Analysis',
           description: 'Analyse potential dividers, terminal p.d. graphs, and thermistor/LDR sensor circuits.',
           resources: [
             { type: 'Short Notes', label: 'EMF vs Terminal PD Explained', access: 'classroom' },
@@ -251,7 +292,7 @@ window.LEARNING_CONFIG = {
           id: 'edexcel-phys-wave',
           code: 'Topic 03',
           title: 'Waves, Diffraction & Quantum Photoelectric Effect',
-          level: 'Application -> Synthesis',
+          level: 'IAL Unit 2 · Application -> Synthesis',
           description: 'Contrast wave superposition with photon energy thresholds and stopping-potential experiments.',
           resources: [
             { type: 'Short Notes', label: 'Why Wave Theory Failed Photoelectricity', access: 'classroom' },
@@ -264,7 +305,7 @@ window.LEARNING_CONFIG = {
           id: 'edexcel-phys-prac',
           code: 'Topic 04',
           title: 'Uncertainties & Core Practical Skills (Unit 3 / 6)',
-          level: 'Analysis -> Evaluation',
+          level: 'IAL Units 3 & 6 · Analysis -> Evaluation',
           description: 'Calculate percentage uncertainties, design valid apparatus, and critique experimental limitations.',
           resources: [
             { type: 'Short Notes', label: 'Gradient Error Bars & Uncertainty Rules', access: 'classroom' },
@@ -278,8 +319,11 @@ window.LEARNING_CONFIG = {
     {
       id: 'cambridge-physics',
       tabLabel: 'Cambridge Physics',
-      title: 'Cambridge CAIE IGCSE & AS/A-Level Physics (9702 / 0625)',
+      title: 'Cambridge CAIE IGCSE (0625) & AS/A-Level Physics (9702)',
       board: 'Cambridge Assessment (CAIE)',
+      levels: 'IGCSE 0625 · AS/A-Level 9702 (Papers 1–5)',
+      status: 'Pre-Enrolment Open',
+      statusType: 'soon',
       classroomKey: 'cambridgePhysics',
       summary: 'Targeted preparation for CAIE Paper 1 MCQs, Paper 2/4 structured derivations, and Paper 3/5 planning & error analysis.',
       topics: [
@@ -287,7 +331,7 @@ window.LEARNING_CONFIG = {
           id: 'caie-phys-units',
           code: 'Topic 01',
           title: 'Physical Quantities, Units & Measurement Errors',
-          level: 'Foundation -> Application',
+          level: 'AS 9702 · Foundation -> Application',
           description: 'Check equation homogeneity using SI base units and distinguish precision from accuracy.',
           resources: [
             { type: 'Short Notes', label: 'Guided Discovery: SI Base Unit Homogeneity', access: 'free', sampleId: 'sample-si-units' },
@@ -300,7 +344,7 @@ window.LEARNING_CONFIG = {
           id: 'caie-phys-fields',
           code: 'Topic 02',
           title: 'Gravitational, Electric & Magnetic Fields',
-          level: 'Analysis -> Synthesis',
+          level: 'A-Level 9702 P4 · Analysis -> Synthesis',
           description: 'Compare inverse-square field strengths, equipotential surfaces, and electromagnetic induction.',
           resources: [
             { type: 'Short Notes', label: 'Unified View: G-Fields vs E-Fields', access: 'classroom' },
@@ -313,7 +357,7 @@ window.LEARNING_CONFIG = {
           id: 'caie-phys-therm',
           code: 'Topic 03',
           title: 'Thermal Physics, Ideal Gases & Oscillations',
-          level: 'Application -> Analysis',
+          level: 'A-Level 9702 · Application -> Analysis',
           description: 'Link kinetic theory assumptions to pV = NkT, first law of thermodynamics, and SHM phase.',
           resources: [
             { type: 'Short Notes', label: 'Kinetic Theory & First Law Signs', access: 'classroom' },
@@ -326,7 +370,7 @@ window.LEARNING_CONFIG = {
           id: 'caie-phys-nuc',
           code: 'Topic 04',
           title: 'Nuclear, Quantum & Medical Imaging (Paper 4)',
-          level: 'Core -> Synthesis',
+          level: 'A-Level 9702 P4 · Core -> Synthesis',
           description: 'Master mass defect, binding energy curves, radioactive decay laws, and ultrasound/X-ray attenuation.',
           resources: [
             { type: 'Short Notes', label: 'Mass-Energy Equivalence & Decay Curves', access: 'classroom' },
@@ -353,20 +397,6 @@ window.LEARNING_CONFIG = {
           <li>If <code>b² - 4ac &lt; 0</code>: no real square root exists, giving <strong>no real roots</strong> (curve stays strictly above or below the x-axis).</li>
         </ul>
         <p><strong>3. Bloom’s Check (Analysis):</strong> For <code>kx² + 6x + k = 0</code> to have two distinct real roots, <code>36 - 4k² &gt; 0</code>, so <code>k² &lt; 9</code>, giving <code>-3 &lt; k &lt; 3</code> (with <code>k ≠ 0</code> for a quadratic).</p>
-      `
-    },
-    'sample-mindmap-quadratics': {
-      badge: 'Free Sample · Visual Mind Map',
-      title: 'Quadratic Forms & Transformations Map',
-      course: 'Edexcel Mathematics · Topic 01',
-      bodyHtml: `
-        <p><strong>Central Concept:</strong> Every quadratic <code>ax² + bx + c</code> carries three complementary views:</p>
-        <ul>
-          <li><strong>Standard Form (ax² + bx + c):</strong> Gives y-intercept <code>(0, c)</code> and discriminant <code>b² - 4ac</code> immediately.</li>
-          <li><strong>Completed Square (a(x + p)² + q):</strong> Reveals vertex <code>(-p, q)</code>, line of symmetry <code>x = -p</code>, and minimum/maximum value.</li>
-          <li><strong>Factored Form (a(x - α)(x - β)):</strong> Reveals x-intercepts <code>α, β</code> and root sum/product relationships.</li>
-        </ul>
-        <p><em>Inside Google Classroom, this map is provided as a high-resolution printable A4 diagram alongside 12 worked transition drills.</em></p>
       `
     },
     'sample-optimisation': {
