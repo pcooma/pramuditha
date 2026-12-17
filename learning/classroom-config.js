@@ -44,7 +44,7 @@ window.LEARNING_CONFIG = {
   classroom: {
     portalUrl: 'https://classroom.google.com/',
     courses: {
-      edexcelMaths: 'https://classroom.google.com/',
+      edexcelMaths: 'https://classroom.google.com/c/ODk0MzkyOTU0ODI1',
       cambridgeMaths: 'https://classroom.google.com/',
       edexcelPhysics: 'https://classroom.google.com/',
       cambridgePhysics: 'https://classroom.google.com/'
