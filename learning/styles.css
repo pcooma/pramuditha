@@ -738,9 +738,57 @@ code {
   font-size: .95rem;
 }
 
+/* Interactive Simulations */
+.sim-section { background: var(--white); border-top: 1px solid var(--line); }
+.sim-shell {
+  display: grid;
+  grid-template-columns: 1.35fr .85fr;
+  gap: 24px;
+  padding: 24px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.sim-canvas {
+  width: 100%;
+  display: block;
+  border-radius: 16px;
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+.sim-caption { margin: 12px 0 14px; color: var(--muted); font-size: .92rem; }
+.sim-transport { display: flex; flex-wrap: wrap; gap: 10px; }
+.sim-sidebar { display: grid; gap: 16px; align-content: start; }
+.sim-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.sim-preset {
+  padding: .42em .85em;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--navy);
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sim-preset.active, .sim-preset:hover { background: var(--navy); color: var(--white); border-color: var(--navy); }
+.sim-controls { display: grid; gap: 12px; padding: 16px; border-radius: 14px; background: var(--white); border: 1px solid var(--line); }
+.sim-controls label { display: grid; gap: 6px; font-size: .88rem; font-weight: 600; color: var(--ink); }
+.sim-controls strong { color: var(--teal); }
+.sim-controls input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+.sim-readout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sim-readout-grid div {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+.sim-readout-grid small { display: block; color: var(--muted); font-size: .76rem; }
+.sim-readout-grid strong { color: var(--navy); font-size: 1rem; }
+
 /* Responsive */
 @media (max-width: 960px) {
-  .hero-grid, .diagnostic-grid, .method-grid, .workflow-grid, .pricing-grid, .starter-grid, .instructor-grid { grid-template-columns: 1fr; }
+  .hero-grid, .diagnostic-grid, .method-grid, .workflow-grid, .pricing-grid, .starter-grid, .instructor-grid, .sim-shell { grid-template-columns: 1fr; }
   .resource-grid, .form-split { grid-template-columns: 1fr; }
   .breakdown-grid { grid-template-columns: repeat(2, 1fr); }
   .footer-grid { grid-template-columns: 1fr; }

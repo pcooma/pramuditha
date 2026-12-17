@@ -46,6 +46,7 @@
       <nav id="main-nav" class="main-nav" aria-label="Primary navigation">
         <a href="#method">Method</a>
         <a href="#self-test">Self-Test</a>
+        <a href="#simulations">Simulations</a>
         <a href="#starter-pack">Free Samples</a>
         <a href="#subjects">Subjects</a>
         <a href="#instructor">Instructor</a>
@@ -188,6 +189,35 @@
               <a id="send-email-result" class="button button-outline" href="#">Email My Diagnostic Result</a>
               <button id="quiz-retake" class="button button-ghost" type="button">Retake Test</button>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section sim-section" id="simulations">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="eyebrow">Free Interactive Concept Labs</p>
+          <h2>Explore Physics &amp; Maths Laws Live</h2>
+          <p>Test how changing variables alters real-time graphs, force vectors, and motion before reading the formal equations. Every lab is free to use.</p>
+        </div>
+
+        <div id="sim-tabs" class="subject-tabs" role="tablist" aria-label="Interactive physics and maths simulations"></div>
+
+        <div class="sim-shell" role="tabpanel">
+          <div class="sim-stage">
+            <canvas id="sim-canvas" class="sim-canvas" aria-label="Interactive physics and maths simulation canvas"></canvas>
+            <p id="sim-caption" class="sim-caption"></p>
+            <div class="sim-transport">
+              <button id="sim-play" class="button button-primary" type="button">Play / Drop</button>
+              <button id="sim-reset" class="button button-outline" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div class="sim-sidebar">
+            <div id="sim-presets" class="sim-presets"></div>
+            <div id="sim-controls" class="sim-controls"></div>
+            <div id="sim-readout" class="sim-readout-grid"></div>
           </div>
         </div>
       </div>
@@ -423,5 +453,6 @@
 
   <script src="classroom-config.js"></script>
   <script src="script.js"></script>
+  <script src="simulations.js"></script>
 </body>
 </html>
